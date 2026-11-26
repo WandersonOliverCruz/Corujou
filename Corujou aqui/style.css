@@ -1,0 +1,146 @@
+:root {
+  --bg-deep: #06090F;
+  --owl-orange: #FF7A00;
+  --owl-gold: #FFB800;
+  --neon-lime: #B8FF00;
+  --neon-cyan: #00F0FF;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: #F8FAFC;
+  overflow-x: hidden;
+}
+
+/* ========================================================================= */
+/* PALCO DE FUNDO: CIDADE NOTURNA + MASCOTE CORUJOU! CENTRALIZADO            */
+/* ========================================================================= */
+#bg-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  perspective: 1150px;
+}
+
+#city-backdrop {
+  position: absolute;
+  inset: -4%;
+  background-image:
+    linear-gradient(to bottom, rgba(6, 9, 15, 0.52) 0%, rgba(6, 9, 15, 0.88) 100%),
+    url("https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=2000&q=80");
+  background-size: cover;
+  background-position: center bottom;
+  filter: brightness(0.75) contrast(1.15) saturate(1.1);
+  transform: scale(1.05);
+  will-change: transform;
+}
+
+.vignette-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(6, 9, 15, 0.15) 0%, rgba(6, 9, 15, 0.86) 100%);
+  z-index: 1;
+}
+
+#owl-mascot-wrapper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(490px, 76vw);
+  transform: translate3d(-50%, -48%, 0);
+  transform-style: preserve-3d;
+  will-change: transform;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.owl-aura {
+  position: absolute;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 122, 0, 0.34) 0%, rgba(255, 122, 0, 0) 70%);
+  filter: blur(28px);
+  z-index: -1;
+}
+
+#owl-mascot-img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.92;
+  filter: drop-shadow(0 24px 45px rgba(0, 0, 0, 0.85));
+}
+
+/* ========================================================================= */
+/* GLASSMORPHISM HUD CARDS & BOTÕES                                          */
+/* ========================================================================= */
+.glass-panel {
+  background: rgba(11, 17, 30, 0.76);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.glass-card-3d {
+  background: linear-gradient(145deg, rgba(16, 23, 40, 0.84), rgba(7, 11, 19, 0.95));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 122, 0, 0.18);
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card-3d:hover {
+  border-color: rgba(255, 122, 0, 0.55);
+  box-shadow: 0 25px 55px -12px rgba(255, 122, 0, 0.22), inset 0 1px 1px rgba(255, 184, 0, 0.22);
+}
+
+.btn-orange-glow {
+  background: linear-gradient(135deg, #131926 0%, #090D16 100%);
+  border: 2px solid #FF7A00;
+  color: #FFFFFF;
+  box-shadow: 0 0 24px rgba(255, 122, 0, 0.4), inset 0 0 14px rgba(255, 122, 0, 0.18);
+  transition: all 0.25s ease;
+}
+
+.btn-orange-glow:hover {
+  background: linear-gradient(135deg, #FF7A00 0%, #FF9900 100%);
+  color: #06090F;
+  transform: translateY(-2px);
+  box-shadow: 0 0 38px rgba(255, 122, 0, 0.72);
+}
+
+.phone-perspective {
+  perspective: 1350px;
+}
+
+.phone-chassis {
+  transform-style: preserve-3d;
+  transition: transform 0.2s ease-out;
+  box-shadow:
+    -22px 28px 65px rgba(0, 0, 0, 0.88),
+    0 0 42px rgba(255, 122, 0, 0.18),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #06090F;
+}
+::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #FF7A00;
+}

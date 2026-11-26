@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corujou! | CyberFlow Systems — Automação Inteligente de Corridas</title>
+  <meta name="description" content="Automatize suas corridas e melhore sua rotina de motorista! O Corujou! monitora, filtra e organiza as melhores oportunidades para você ganhar mais tempo e lucro." />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter, Space Grotesk & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            night: {
+              950: '#06090F',
+              900: '#0B111E',
+              800: '#111827',
+            },
+            owlOrange: '#FF7A00',
+            owlGold: '#FFB800',
+            limeDrive: '#B8FF00',
+            cyanNeon: '#00F0FF',
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'scanline': 'scanline 3.2s linear infinite',
+            'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            },
+            scanline: {
+              '0%': { transform: 'translateY(-100%)' },
+              '100%': { transform: 'translateY(380%)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { filter: 'drop-shadow(0 0 8px rgba(255, 122, 0, 0.45))' },
+              '50%': { filter: 'drop-shadow(0 0 18px rgba(255, 153, 0, 0.85))' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="antialiased selection:bg-owlOrange selection:text-white">
+
+  <!-- Palco de Fundo: Cidade Noturna + Mascote Corujou! Centralizada -->
+  <div id="bg-stage" aria-hidden="true">
+    <div id="city-backdrop"></div>
+    <div class="vignette-overlay"></div>
+    <div id="owl-mascot-wrapper">
+      <div class="owl-aura"></div>
+      <img
+        id="owl-mascot-img"
+        src="coruja-mascote.png"
+        alt="Mascote Corujou!"
+        draggable="false"
+      />
+    </div>
+  </div>
+
+  <!-- Toast Flutuante (Zero alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. NAVBAR EXCLUSIVA CORUJOU!                                          -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-40 border-b border-white/10 bg-[#06090F]/85 backdrop-blur-xl">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <a href="#inicio" class="flex items-center group focus:outline-none shrink-0">
+        <svg class="h-11 sm:h-13 w-auto animate-pulse-glow transition-transform duration-300 group-hover:scale-105" viewBox="0 0 430 135" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corujou! Logo Oficial">
+          <defs>
+            <linearGradient id="owlOrangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFB800"/>
+              <stop offset="55%" stop-color="#FF7A00"/>
+              <stop offset="100%" stop-color="#E65100"/>
+            </linearGradient>
+            <linearGradient id="owlGoldRim" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FFE066"/>
+              <stop offset="50%" stop-color="#FF8C00"/>
+              <stop offset="100%" stop-color="#CC4400"/>
+            </linearGradient>
+            <linearGradient id="whiteBevel" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="70%" stop-color="#E2E8F0"/>
+              <stop offset="100%" stop-color="#94A3B8"/>
+            </linearGradient>
+            <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFF3B0"/>
+              <stop offset="45%" stop-color="#FF9900"/>
+              <stop offset="85%" stop-color="#FF5500"/>
+              <stop offset="100%" stop-color="#3B0D00"/>
+            </radialGradient>
+            <filter id="stickerShadow" x="-10%" y="-10%" width="125%" height="125%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.75"/>
+            </filter>
+          </defs>
+
+          <g filter="url(#stickerShadow)">
+            <path d="M22 22 C16 38, 19 52, 26 60 C16 74, 20 98, 42 112 L64 126 L86 112 C92 108, 97 103, 101 98 L128 112 C168 103, 235 101, 315 104 L398 104 L416 24 L375 24 L366 44 C315 36, 250 28, 175 22 C142 19, 118 28, 102 42 C108 32, 109 20, 104 12 C94 24, 80 31, 64 32 C48 31, 34 24, 22 22 Z" fill="#FF7A00"/>
+            <path d="M26 27 C21 40, 24 52, 31 59 C21 73, 25 95, 45 108 L64 120 L83 108 C89 104, 94 99, 98 94 L125 107 C165 98, 232 96, 312 99 L393 99 L410 29 L379 29 L370 49 C318 41, 252 33, 176 27 C144 24, 120 33, 104 47 C103 35, 104 25, 100 18 C91 29, 78 35, 64 36 C50 35, 37 29, 26 27 Z" fill="#090C12"/>
+            <path d="M108 44 C148 25, 212 24, 272 36 C222 33, 172 36, 134 50 Z" fill="url(#owlGoldRim)"/>
+            <path d="M112 101 C165 92, 235 92, 305 97 C245 98, 175 100, 124 108 Z" fill="url(#owlGoldRim)"/>
+            <path d="M38 45 C46 31, 82 31, 90 45 L64 58 Z" fill="#1E293B"/>
+            <path d="M43 43 C51 34, 77 34, 85 43 C75 38, 53 38, 43 43 Z" fill="#94A3B8" opacity="0.65"/>
+            <path d="M32 61 C24 75, 29 94, 48 104 L64 114 L80 104 C99 94, 104 75, 96 61 L64 73 Z" fill="url(#whiteBevel)"/>
+            <circle cx="48" cy="77" r="15.5" fill="#070A10"/>
+            <circle cx="80" cy="77" r="15.5" fill="#070A10"/>
+            <circle cx="48" cy="77" r="11" fill="url(#eyeGlow)"/>
+            <circle cx="80" cy="77" r="11" fill="url(#eyeGlow)"/>
+            <circle cx="48" cy="77" r="5.5" fill="#070A10"/>
+            <circle cx="80" cy="77" r="5.5" fill="#070A10"/>
+            <circle cx="44.5" cy="73.5" r="2.8" fill="#FFFFFF"/>
+            <circle cx="51" cy="72" r="1.4" fill="#FFFFFF"/>
+            <circle cx="76.5" cy="73.5" r="2.8" fill="#FFFFFF"/>
+            <circle cx="83" cy="72" r="1.4" fill="#FFFFFF"/>
+            <path d="M27 25 C22 42, 30 57, 52 62 L64 71 L64 58 C46 53, 35 41, 27 25 Z" fill="url(#owlOrangeGrad)" stroke="#070A10" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M101 25 C106 42, 98 57, 76 62 L64 71 L64 58 C82 53, 93 41, 101 25 Z" fill="url(#owlOrangeGrad)" stroke="#070A10" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="64,81 71,89 64,98 57,89" fill="#FFB800" stroke="#070A10" stroke-width="2" stroke-linejoin="round"/>
+            <text x="114" y="88" font-family="'Space Grotesk', 'Inter', sans-serif" font-weight="900" font-style="italic" font-size="54" letter-spacing="-1.5" fill="url(#whiteBevel)" stroke="#070A10" stroke-width="5" paint-order="stroke">Corujou</text>
+            <text x="364" y="88" font-family="'Space Grotesk', 'Inter', sans-serif" font-weight="900" font-style="italic" font-size="58" fill="url(#owlOrangeGrad)" stroke="#070A10" stroke-width="5" paint-order="stroke">!</text>
+          </g>
+        </svg>
+      </a>
+
+      <div class="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-300">
+        <a href="#inicio" class="hover:text-owlOrange transition-colors">Início</a>
+        <a href="#recursos" class="hover:text-owlOrange transition-colors">Recursos</a>
+        <a href="#planos" class="hover:text-owlGold transition-colors">Planos</a>
+        <a href="#como-funciona" class="hover:text-limeDrive transition-colors">Como funciona</a>
+        <a href="#duvidas" class="hover:text-cyanNeon transition-colors">Dúvidas</a>
+      </div>
+
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <a href="https://wa.me/5595999999999?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20o%20app%20Corujou!" target="_blank" rel="noopener" class="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600/30 hover:bg-emerald-500/40 border border-emerald-400/60 shadow-[0_0_22px_rgba(16,185,129,0.3)] transition-all flex items-center gap-2">
+          <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400"></i>
+          <span>Falar no WhatsApp</span>
+        </a>
+        <button id="mobile-menu-btn" aria-label="Menu" class="lg:hidden p-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-200 hover:text-owlOrange">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" class="hidden lg:hidden mx-4 mt-2 glass-panel rounded-2xl p-4 flex-col gap-2 text-sm font-medium">
+      <a href="#inicio" class="py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200">Início</a>
+      <a href="#recursos" class="py-2 px-3 rounded-lg hover:bg-white/5 text-slate-200">Recursos</a>
+      <a href="#planos" class="py-2 px-3 rounded-lg hover:bg-white/5 text-owlGold">Planos (Trial, Pro &amp; Premium)</a>
+      <a href="#como-funciona" class="py-2 px-3 rounded-lg hover:bg-white/5 text-limeDrive">Como funciona</a>
+      <a href="#duvidas" class="py-2 px-3 rounded-lg hover:bg-white/5 text-cyanNeon">Dúvidas frequentes</a>
+      <a href="#download" class="py-2 px-3 rounded-lg hover:bg-white/5 text-owlOrange font-bold">Baixar APK Oficial</a>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. HERO SECTION ASSIMÉTRICA + MOCKUP 3D INTERATIVO DO APP             -->
+  <!-- ===================================================================== -->
+  <main id="inicio" class="relative z-10 pt-24 sm:pt-28">
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-14">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-owlOrange/10 border border-owlOrange/40 text-owlOrange text-xs font-mono font-semibold backdrop-blur-md">
+            <span class="w-2 h-2 rounded-full bg-owlOrange animate-ping"></span>
+            <span>VERSÃO 2.4.1 • AUTOMAÇÃO INTELIGENTE INDRIVE</span>
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-white leading-[1.08] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+            Automatize suas corridas e melhore <span class="text-transparent bg-clip-text bg-gradient-to-r from-owlGold via-owlOrange to-limeDrive">sua rotina de motorista!</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-200 leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+            O <strong class="text-white">Corujou!</strong> é o seu assistente inteligente para motoristas de aplicativo, que monitora, filtra e organiza as melhores oportunidades de corridas, para você ganhar mais tempo, controle e resultados na rua.
+          </p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+            <div class="glass-panel rounded-2xl p-3.5 text-center border border-owlOrange/25 hover:border-owlOrange/60 transition-colors">
+              <div class="w-9 h-9 mx-auto rounded-xl bg-owlOrange/15 text-owlOrange flex items-center justify-center mb-2">
+                <i data-lucide="zap" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-semibold text-slate-200 leading-tight block">Automatiza sua operação</span>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-3.5 text-center border border-owlOrange/25 hover:border-owlOrange/60 transition-colors">
+              <div class="w-9 h-9 mx-auto rounded-xl bg-owlGold/15 text-owlGold flex items-center justify-center mb-2">
+                <i data-lucide="filter" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-semibold text-slate-200 leading-tight block">Filtra as melhores corridas</span>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-3.5 text-center border border-limeDrive/25 hover:border-limeDrive/60 transition-colors">
+              <div class="w-9 h-9 mx-auto rounded-xl bg-limeDrive/15 text-limeDrive flex items-center justify-center mb-2">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-semibold text-slate-200 leading-tight block">Aumenta seus ganhos</span>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-3.5 text-center border border-cyanNeon/25 hover:border-cyanNeon/60 transition-colors">
+              <div class="w-9 h-9 mx-auto rounded-xl bg-cyanNeon/15 text-cyanNeon flex items-center justify-center mb-2">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+              </div>
+              <span class="text-xs font-semibold text-slate-200 leading-tight block">Mais controle e organização</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+            <a href="#download" class="btn-orange-glow px-7 py-4 rounded-2xl text-base font-extrabold flex items-center justify-center gap-3">
+              <i data-lucide="download" class="w-5 h-5"></i>
+              <span>Baixar o Corujou! agora</span>
+            </a>
+
+            <a href="#como-funciona" class="px-6 py-4 rounded-2xl text-base font-bold text-white bg-[#0B111E]/75 hover:bg-white/10 backdrop-blur-md border border-white/15 transition-all flex items-center justify-center gap-2.5">
+              <i data-lucide="play-circle" class="w-5 h-5 text-owlOrange"></i>
+              <span>Ver como funciona</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Mockup 3D Interativo com Tela Real do App -->
+        <div class="lg:col-span-6 flex justify-center lg:justify-end phone-perspective">
+          <div id="phone-mockup" class="phone-chassis w-[335px] sm:w-[375px] rounded-[40px] bg-[#080C14]/95 border-2 border-owlOrange/50 p-4 relative overflow-hidden animate-float">
+            <div class="absolute inset-x-0 h-14 bg-gradient-to-b from-transparent via-owlOrange/12 to-transparent pointer-events-none animate-scanline"></div>
+
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 px-2 pb-2">
+              <span>10:24</span>
+              <div class="w-20 h-4 rounded-full bg-black border border-white/10"></div>
+              <span class="text-limeDrive">5G • 98%</span>
+            </div>
+
+            <div class="flex items-center justify-between px-1 py-1.5 border-b border-white/10">
+              <div class="flex items-center gap-2">
+                <svg class="w-7 h-7" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M22 20 C15 39, 19 54, 27 63 C16 78, 21 103, 45 117 L64 126 L83 117 C107 103, 112 78, 101 63 C109 54, 113 39, 106 20 C94 33, 79 39, 64 40 C49 39, 34 33, 22 20 Z" fill="#070A10" stroke="#FF7A00" stroke-width="4"/>
+                  <path d="M30 63 C22 78, 27 98, 47 109 L64 119 L81 109 C101 98, 106 78, 98 63 L64 76 Z" fill="#F8FAFC"/>
+                  <circle cx="47" cy="80" r="14" fill="#070A10"/><circle cx="81" cy="80" r="14" fill="#070A10"/>
+                  <circle cx="47" cy="80" r="10" fill="#FF8C00"/><circle cx="81" cy="80" r="10" fill="#FF8C00"/>
+                  <path d="M25 23 C20 42, 29 58, 52 64 L64 74 L64 60 C45 54, 34 41, 25 23 Z" fill="#FF7A00"/>
+                  <path d="M103 23 C108 42, 99 58, 76 64 L64 74 L64 60 C83 54, 94 41, 103 23 Z" fill="#FF7A00"/>
+                  <polygon points="64,84 72,93 64,103 56,93" fill="#FFB800"/>
+                </svg>
+                <span class="font-display font-extrabold italic text-base text-white">Corujou<span class="text-owlOrange">!</span></span>
+              </div>
+              <button id="app-sim-call-btn" type="button" class="px-2.5 py-1 rounded-lg bg-limeDrive/15 hover:bg-limeDrive/25 border border-limeDrive/45 text-limeDrive font-mono text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1">
+                <i data-lucide="plus" class="w-3 h-3"></i> Simular Corrida
+              </button>
+            </div>
+
+            <!-- ABA 1: INÍCIO -->
+            <div id="app-view-home" class="mt-2.5 space-y-2.5">
+              <div>
+                <div class="text-sm font-bold text-white">Olá, motorista!</div>
+                <div class="text-[11px] text-slate-400">Pronto para otimizar suas corridas?</div>
+              </div>
+
+              <div class="p-2.5 rounded-2xl bg-[#101829] border border-limeDrive/40 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div id="monitor-icon-wrap" class="w-8 h-8 rounded-full bg-limeDrive/20 text-limeDrive flex items-center justify-center">
+                    <i data-lucide="radio" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold text-white">Monitoramento</div>
+                    <div id="monitor-status-text" class="text-[10px] font-mono font-bold text-limeDrive flex items-center gap-1">
+                      <span class="w-1.5 h-1.5 rounded-full bg-limeDrive animate-ping"></span> Ativo
+                    </div>
+                  </div>
+                </div>
+                <button id="toggle-monitor-btn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600/85 hover:bg-rose-500 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors">
+                  <i data-lucide="pause" class="w-3 h-3"></i>
+                  <span id="toggle-monitor-label">Pausar</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#0D1320] border border-white/10">
+                <button id="mode-car-btn" type="button" class="py-1.5 rounded-lg bg-gradient-to-r from-owlOrange to-amber-600 text-night-950 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all">
+                  <i data-lucide="car" class="w-3.5 h-3.5"></i> Carro
+                </button>
+                <button id="mode-moto-btn" type="button" class="py-1.5 rounded-lg text-slate-400 hover:text-white font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all">
+                  <i data-lucide="bike" class="w-3.5 h-3.5"></i> Moto
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="p-3 rounded-2xl bg-[#111827] border border-white/10">
+                  <div class="text-[10px] text-slate-400">Ganhos do dia</div>
+                  <div class="flex items-baseline gap-1.5 mt-1">
+                    <span id="app-day-earnings" class="font-display text-base font-extrabold text-white">R$ 120,50</span>
+                    <span class="text-[10px] font-mono font-bold text-limeDrive">+24%</span>
+                  </div>
+                  <div class="mt-2 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                    <div class="h-full bg-limeDrive rounded-full" style="width: 74%"></div>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-[#111827] border border-white/10">
+                  <div class="text-[10px] text-slate-400">Meta diária</div>
+                  <div class="flex items-baseline justify-between mt-1">
+                    <span id="app-day-goal" class="font-display text-sm font-extrabold text-white">R$ 250,00</span>
+                    <span id="app-goal-pct" class="text-[10px] font-mono font-bold text-owlOrange">48%</span>
+                  </div>
+                  <div class="mt-2 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                    <div id="app-goal-bar" class="h-full bg-gradient-to-r from-owlOrange to-owlGold rounded-full transition-all duration-300" style="width: 48%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div class="p-2.5 rounded-xl bg-[#0E1524] border border-white/10 text-center">
+                  <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 mx-auto text-owlOrange mb-1"></i>
+                  <div class="text-[10px] text-slate-400">Filtros</div>
+                  <div class="text-[11px] font-bold text-limeDrive">3 ativos</div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-[#0E1524] border border-limeDrive/30 text-center">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mx-auto text-limeDrive mb-1"></i>
+                  <div class="text-[10px] text-slate-400">Operação</div>
+                  <div id="app-op-state" class="text-[11px] font-bold text-limeDrive">Aceitando</div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-[#0E1524] border border-white/10 text-center">
+                  <i data-lucide="wallet" class="w-3.5 h-3.5 mx-auto text-owlGold mb-1"></i>
+                  <div class="text-[10px] text-slate-400">Última corrida</div>
+                  <div id="app-last-ride" class="text-[11px] font-bold text-white">R$ 18,00</div>
+                </div>
+              </div>
+
+              <div id="app-live-toast-card" class="p-2.5 rounded-xl bg-gradient-to-r from-limeDrive/15 to-[#0F172A] border border-limeDrive/45 flex items-center justify-between text-[11px]">
+                <div>
+                  <span class="font-mono font-bold text-limeDrive block">✓ ACEITA AUTO (108ms) • R$ 2,85/km</span>
+                  <span id="app-live-route" class="text-slate-300">Centro → Aeroporto • ★ 4.96</span>
+                </div>
+                <span id="app-live-price" class="font-display font-extrabold text-sm text-white">R$ 18,00</span>
+              </div>
+            </div>
+
+            <!-- ABA 2: ESTATÍSTICAS -->
+            <div id="app-view-stats" class="hidden mt-2.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-white">Estatísticas</span>
+                <div class="flex gap-1 bg-[#0D1320] p-1 rounded-lg border border-white/10 text-[10px] font-bold">
+                  <button type="button" data-period="hoje" class="stats-tab-btn px-2 py-0.5 rounded bg-owlOrange text-night-950 cursor-pointer">Hoje</button>
+                  <button type="button" data-period="semana" class="stats-tab-btn px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">Semana</button>
+                  <button type="button" data-period="mes" class="stats-tab-btn px-2 py-0.5 rounded text-slate-400 hover:text-white cursor-pointer">Mês</button>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-[#111827] border border-white/10">
+                <div class="text-[10px] text-slate-400">Ganhos no período</div>
+                <div class="flex items-baseline gap-2 mt-0.5">
+                  <span id="stats-total-val" class="font-display text-2xl font-extrabold text-white">R$ 842,70</span>
+                  <span id="stats-growth-val" class="text-xs font-mono font-bold text-limeDrive">+18%</span>
+                </div>
+
+                <div id="stats-bars-container" class="mt-4 h-24 flex items-end justify-between gap-2 px-1">
+                  <div class="flex-1 flex flex-col items-center gap-1">
+                    <div class="w-full bg-limeDrive/75 rounded-t-md transition-all duration-300" style="height: 36px"></div>
+                    <span class="text-[9px] font-mono text-slate-400">Seg</span>
+                  </div>
+                  <div class="flex-1 flex flex-col items-center gap-1">
+                    <div class="w-full bg-limeDrive/85 rounded-t-md transition-all duration-300" style="height: 52px"></div>
+                    <span class="text-[9px] font-mono text-slate-400">Ter</span>
+                  </div>
+                  <div class="flex-1 flex flex-col items-center gap-1">
+                    <div class="w-full bg-limeDrive/75 rounded-t-md transition-all duration-300" style="height: 44px"></div>
+                    <span class="text-[9px] font-mono text-slate-400">Qua</span>
+                  </div>
+                  <div class="flex-1 flex flex-col items-center gap-1">
+                    <div class="w-full bg-limeDrive rounded-t-md transition-all duration-300" style="height: 68px"></div>
+                    <span class="text-[9px] font-mono text-slate-400">Qui</span>
+                  </div>
+                  <div class="flex-1 flex flex-col items-center gap-1">
+                    <div class="w-full bg-gradient-to-t from-limeDrive to-owlOrange rounded-t-md transition-all duration-300" style="height: 82px"></div>
+                    <span class="text-[9px] font-mono text-white font-bold">Sex</span>
+                  </div>
+                  <div class="flex-1 flex flex-col items-center gap-1">
+                    <div class="w-full bg-limeDrive/80 rounded-t-md transition-all duration-300" style="height: 58px"></div>
+                    <span class="text-[9px] font-mono text-slate-400">Sáb</span>
+                  </div>
+                  <div class="flex-1 flex flex-col items-center gap-1">
+                    <div class="w-full bg-limeDrive/65 rounded-t-md transition-all duration-300" style="height: 46px"></div>
+                    <span class="text-[9px] font-mono text-slate-400">Dom</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-[#0E1524] border border-white/10 divide-y divide-white/5 text-xs">
+                <div class="px-3.5 py-2.5 flex items-center justify-between">
+                  <span class="text-slate-400 flex items-center gap-2"><i data-lucide="car-front" class="w-3.5 h-3.5 text-owlOrange"></i> Corridas</span>
+                  <span id="stats-rides-count" class="font-mono font-bold text-white">32</span>
+                </div>
+                <div class="px-3.5 py-2.5 flex items-center justify-between">
+                  <span class="text-slate-400 flex items-center gap-2"><i data-lucide="route" class="w-3.5 h-3.5 text-cyanNeon"></i> Km rodados</span>
+                  <span id="stats-km-count" class="font-mono font-bold text-white">214,8 km</span>
+                </div>
+                <div class="px-3.5 py-2.5 flex items-center justify-between">
+                  <span class="text-slate-400 flex items-center gap-2"><i data-lucide="trending-up" class="w-3.5 h-3.5 text-limeDrive"></i> Média por km</span>
+                  <span id="stats-avg-km" class="font-mono font-bold text-limeDrive">R$ 3,92</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2 border-t border-white/10 grid grid-cols-5 text-[10px] text-center">
+              <button id="nav-tab-home" type="button" class="flex flex-col items-center gap-0.5 text-owlOrange font-bold cursor-pointer">
+                <i data-lucide="home" class="w-4 h-4"></i>
+                <span>Início</span>
+              </button>
+              <button type="button" onclick="showToast('3 filtros ativos: Mínimo R$ 2,20/km, Nota ≥ 4.80★ e Raio máx. 2,5 km.', 'orange')" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-white cursor-pointer">
+                <i data-lucide="sliders" class="w-4 h-4"></i>
+                <span>Filtros</span>
+              </button>
+              <button id="nav-tab-stats" type="button" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-white cursor-pointer">
+                <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+                <span>Estatísticas</span>
+              </button>
+              <a href="#planos" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-white">
+                <i data-lucide="crown" class="w-4 h-4"></i>
+                <span>Planos</span>
+              </a>
+              <button type="button" onclick="showToast('Atraso humanizado (110ms) e proteção anti-bloqueio ativos.', 'lime')" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-white cursor-pointer">
+                <i data-lucide="settings" class="w-4 h-4"></i>
+                <span>Ajustes</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FAIXA HORIZONTAL DE BENEFÍCIOS CHAVE -->
+      <div class="mt-12 glass-panel rounded-2xl p-4 sm:p-5 border border-owlOrange/25 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-9 h-9 rounded-xl bg-owlOrange/15 text-owlOrange flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <span class="text-sm font-semibold text-white">Mais segurança e controle</span>
+        </div>
+
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-9 h-9 rounded-xl bg-owlGold/15 text-owlGold flex items-center justify-center shrink-0">
+            <i data-lucide="rocket" class="w-5 h-5"></i>
+          </div>
+          <span class="text-sm font-semibold text-white">Mais produtividade no seu dia</span>
+        </div>
+
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-9 h-9 rounded-xl bg-limeDrive/15 text-limeDrive flex items-center justify-center shrink-0">
+            <i data-lucide="coins" class="w-5 h-5"></i>
+          </div>
+          <span class="text-sm font-semibold text-white">Melhor aproveitamento das corridas</span>
+        </div>
+
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-9 h-9 rounded-xl bg-cyanNeon/15 text-cyanNeon flex items-center justify-center shrink-0">
+            <i data-lucide="clock" class="w-5 h-5"></i>
+          </div>
+          <span class="text-sm font-semibold text-white">Você no controle, sempre</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. SEÇÃO: COMO FUNCIONA? (4 PASSOS EM SEQUÊNCIA)                      -->
+    <!-- ===================================================================== -->
+    <section id="como-funciona" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-white/5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-3 space-y-2.5">
+          <h2 class="font-display text-3xl font-extrabold text-white">
+            Como <span class="text-owlOrange">funciona?</span>
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Comece a usar o <strong class="text-white">Corujou!</strong> em poucos passos e já otimize suas corridas hoje mesmo.
+          </p>
+        </div>
+
+        <div class="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative">
+          <div class="glass-card-3d tilt-card rounded-2xl p-5 border border-owlOrange/40 text-center relative">
+            <div class="w-11 h-11 mx-auto rounded-xl bg-owlOrange/15 text-owlOrange flex items-center justify-center mb-3">
+              <i data-lucide="download" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-white text-base">1. Baixe o app</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Instale o Corujou! no seu Android.</p>
+          </div>
+
+          <div class="glass-card-3d tilt-card rounded-2xl p-5 border border-owlOrange/40 text-center relative">
+            <div class="w-11 h-11 mx-auto rounded-xl bg-owlGold/15 text-owlGold flex items-center justify-center mb-3">
+              <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-white text-base">2. Configure</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Defina seus filtros e preferências.</p>
+          </div>
+
+          <div class="glass-card-3d tilt-card rounded-2xl p-5 border border-owlOrange/40 text-center relative">
+            <div class="w-11 h-11 mx-auto rounded-xl bg-limeDrive/15 text-limeDrive flex items-center justify-center mb-3">
+              <i data-lucide="play-circle" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-white text-base">3. Ative</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Inicie o monitoramento com um toque.</p>
+          </div>
+
+          <div class="glass-card-3d tilt-card rounded-2xl p-5 border border-owlOrange/40 text-center relative">
+            <div class="w-11 h-11 mx-auto rounded-xl bg-cyanNeon/15 text-cyanNeon flex items-center justify-center mb-3">
+              <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-display font-bold text-white text-base">4. Acompanhe</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Veja seus resultados e ajuste quando quiser.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. SEÇÃO: ESCOLHA O PLANO IDEAL + DÚVIDAS FREQUENTES (LADO A LADO)    -->
+    <!-- ===================================================================== -->
+    <section id="planos" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-white/5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <div class="lg:col-span-8 space-y-6">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="crown" class="w-7 h-7 text-owlGold"></i>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white">
+                Escolha o plano ideal para o <span class="text-owlOrange">seu perfil</span>
+              </h2>
+            </div>
+            <p class="text-sm text-slate-400 mt-1">Recursos na medida certa para a sua rotina na rua.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch pt-2">
+
+            <!-- PLANO 1: TRIAL -->
+            <div class="glass-card-3d rounded-3xl p-6 border-2 border-owlOrange/50 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2.5 mb-2">
+                  <div class="w-9 h-9 rounded-xl bg-owlOrange/15 text-owlOrange flex items-center justify-center">
+                    <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                  </div>
+                  <h3 class="font-display text-2xl font-extrabold text-white">Trial</h3>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed mb-5">
+                  Teste o Corujou! grátis por 3 dias.
+                </p>
+
+                <ul class="space-y-3 text-xs sm:text-sm text-slate-200 mb-6">
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-owlOrange/20 text-owlOrange flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    <span>Recursos essenciais</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-owlOrange/20 text-owlOrange flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    <span>Funcionalidades limitadas</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-owlOrange/20 text-owlOrange flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    <span>Ideal para conhecer o app</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="pt-4 border-t border-white/10">
+                <a href="#download" onclick="showToast('Baixe o APK abaixo para ativar seus 3 dias grátis automaticamente!', 'orange')" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-owlOrange to-amber-600 hover:opacity-95 text-night-950 font-extrabold text-sm text-center block shadow-[0_0_20px_rgba(255,122,0,0.35)] transition-all">
+                  Grátis por 3 dias
+                </a>
+              </div>
+            </div>
+
+            <!-- PLANO 2: PRO -->
+            <div class="glass-card-3d rounded-3xl p-6 border-2 border-cyanNeon/55 shadow-[0_0_30px_rgba(0,240,255,0.12)] flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2.5 mb-2">
+                  <div class="w-9 h-9 rounded-xl bg-cyanNeon/15 text-cyanNeon flex items-center justify-center">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                  </div>
+                  <h3 class="font-display text-2xl font-extrabold text-white">Pro</h3>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed mb-5">
+                  Mais controle, filtros e desempenho na sua rotina.
+                </p>
+
+                <ul class="space-y-3 text-xs sm:text-sm text-slate-200 mb-6">
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-cyanNeon/20 text-cyanNeon flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    <span>Filtros avançados</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-cyanNeon/20 text-cyanNeon flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    <span>Mais opções de personalização</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-cyanNeon/20 text-cyanNeon flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    <span>Estatísticas detalhadas</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-cyanNeon/20 text-cyanNeon flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    <span>Suporte prioritário</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="pt-4 border-t border-white/10 text-center space-y-3">
+                <div>
+                  <span class="font-display text-3xl font-extrabold text-white">R$ 25</span>
+                  <span class="text-xs text-slate-400 font-mono">/mês</span>
+                </div>
+                <button type="button" onclick="openPlanModal('Plano Pro', 'R$ 25/mês')" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-cyanNeon hover:opacity-95 text-night-950 font-extrabold text-sm shadow-[0_0_22px_rgba(0,240,255,0.4)] transition-all cursor-pointer">
+                  Assinar Plano Pro
+                </button>
+              </div>
+            </div>
+
+            <!-- PLANO 3: PREMIUM -->
+            <div class="glass-card-3d rounded-3xl p-6 border-2 border-owlGold shadow-[0_0_38px_rgba(255,184,0,0.2)] flex flex-col justify-between relative">
+              <div class="absolute -top-3.5 right-4 px-3 py-1 rounded-full bg-gradient-to-r from-owlGold to-owlOrange text-night-950 font-mono text-[11px] font-extrabold shadow-lg">
+                ★ Mais vantajoso
+              </div>
+
+              <div>
+                <div class="flex items-center gap-2.5 mb-2">
+                  <div class="w-9 h-9 rounded-xl bg-owlGold/20 text-owlGold flex items-center justify-center">
+                    <i data-lucide="crown" class="w-5 h-5"></i>
+                  </div>
+                  <h3 class="font-display text-2xl font-extrabold text-white">Premium</h3>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed mb-5">
+                  A experiência completa do Corujou!, com máxima performance.
+                </p>
+
+                <ul class="space-y-2.5 text-xs sm:text-sm text-slate-100 mb-6">
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-owlGold/25 text-owlGold flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    <span>Todos os recursos do Pro</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-owlGold/25 text-owlGold flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    <span>Automação avançada</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-owlGold/25 text-owlGold flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    <span>Relatórios e metas</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-owlGold/25 text-owlGold flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    <span>Recursos exclusivos</span>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-owlGold/25 text-owlGold flex items-center justify-center shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    <span>Suporte prioritário e dedicado</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="pt-4 border-t border-white/10 text-center space-y-3">
+                <div>
+                  <span class="font-display text-3xl font-extrabold text-white">R$ 50</span>
+                  <span class="text-xs text-slate-400 font-mono">/mês</span>
+                </div>
+                <button type="button" onclick="openPlanModal('Plano Premium', 'R$ 50/mês')" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-owlGold to-owlOrange hover:opacity-95 text-night-950 font-extrabold text-sm shadow-[0_0_25px_rgba(255,184,0,0.45)] transition-all cursor-pointer">
+                  Assinar Plano Premium
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA: Dúvidas Frequentes -->
+        <div id="duvidas" class="lg:col-span-4 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-owlOrange/20 text-owlOrange flex items-center justify-center font-bold">?</div>
+            <h2 class="font-display text-2xl font-extrabold text-white">
+              Dúvidas <span class="text-owlOrange">frequentes</span>
+            </h2>
+          </div>
+
+          <div class="space-y-2.5 pt-1" id="faq-accordion">
+            <div class="glass-panel rounded-2xl border border-white/10 overflow-hidden">
+              <button type="button" class="faq-trigger w-full px-4 py-3.5 text-left text-xs sm:text-sm font-semibold text-white flex items-center justify-between gap-3 hover:text-owlOrange transition-colors cursor-pointer">
+                <span>O que é o Corujou!?</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-xs text-slate-300 leading-relaxed border-t border-white/5 pt-2.5">
+                O Corujou! é um assistente inteligente de automação e triagem para motoristas de aplicativo (inDrive). Ele lê as chamadas na tela em tempo real, calcula o ganho por km e aceita ou envia contra-propostas de acordo com suas regras.
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl border border-white/10 overflow-hidden">
+              <button type="button" class="faq-trigger w-full px-4 py-3.5 text-left text-xs sm:text-sm font-semibold text-white flex items-center justify-between gap-3 hover:text-owlOrange transition-colors cursor-pointer">
+                <span>O Trial é realmente grátis?</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-xs text-slate-300 leading-relaxed border-t border-white/5 pt-2.5">
+                Sim! Você pode instalar o aplicativo e testar os recursos essenciais gratuitamente por 3 dias completos antes de decidir migrar para o plano Pro ou Premium.
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl border border-white/10 overflow-hidden">
+              <button type="button" class="faq-trigger w-full px-4 py-3.5 text-left text-xs sm:text-sm font-semibold text-white flex items-center justify-between gap-3 hover:text-owlOrange transition-colors cursor-pointer">
+                <span>Qual a diferença entre o Pro e o Premium?</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-xs text-slate-300 leading-relaxed border-t border-white/5 pt-2.5">
+                O plano Pro (R$ 25/mês) libera filtros avançados de R$/km, personalização e estatísticas detalhadas. Já o Premium (R$ 50/mês) desbloqueia automação avançada de contra-propostas, cerca de áreas de risco, relatórios de metas e suporte dedicado.
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl border border-white/10 overflow-hidden">
+              <button type="button" class="faq-trigger w-full px-4 py-3.5 text-left text-xs sm:text-sm font-semibold text-white flex items-center justify-between gap-3 hover:text-owlOrange transition-colors cursor-pointer">
+                <span>Posso cancelar a assinatura quando quiser?</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-xs text-slate-300 leading-relaxed border-t border-white/5 pt-2.5">
+                Com certeza. Não existe fidelidade nem multa: você gerencia ou cancela sua renovação a qualquer momento sem burocracia.
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl border border-white/10 overflow-hidden">
+              <button type="button" class="faq-trigger w-full px-4 py-3.5 text-left text-xs sm:text-sm font-semibold text-white flex items-center justify-between gap-3 hover:text-owlOrange transition-colors cursor-pointer">
+                <span>Em quais dispositivos o app funciona?</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-xs text-slate-300 leading-relaxed border-t border-white/5 pt-2.5">
+                Funciona em smartphones Android (versão 10 até Android 15) com suporte nativo ao Serviço de Acessibilidade e Sobreposição de Tela.
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-2xl border border-white/10 overflow-hidden">
+              <button type="button" class="faq-trigger w-full px-4 py-3.5 text-left text-xs sm:text-sm font-semibold text-white flex items-center justify-between gap-3 hover:text-owlOrange transition-colors cursor-pointer">
+                <span>Preciso de algum outro app para usar?</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-xs text-slate-300 leading-relaxed border-t border-white/5 pt-2.5">
+                Não. Basta ter o aplicativo oficial da inDrive instalado no seu Android e ativar as duas permissões guiadas dentro do próprio Corujou!.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 5. BANNER HORIZONTAL: POR QUE ESCOLHER O PRO OU PREMIUM? -->
+      <div id="recursos" class="mt-14 rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-[#0B1726]/90 via-[#0C1D24]/90 to-[#0C1F17]/90 border border-cyanNeon/40 shadow-[0_0_35px_rgba(0,240,255,0.12)]">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-3">
+            <h3 class="font-display text-2xl font-extrabold text-white leading-tight">
+              Por que escolher o <span class="text-owlOrange">Pro</span> ou <span class="text-owlGold">Premium?</span>
+            </h3>
+          </div>
+
+          <div class="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="text-center sm:text-left space-y-1.5">
+              <div class="w-10 h-10 mx-auto sm:mx-0 rounded-xl bg-cyanNeon/15 text-cyanNeon flex items-center justify-center">
+                <i data-lucide="target" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-display font-bold text-white text-sm">Mais controle</h4>
+              <p class="text-xs text-slate-300">Defina e refine seus filtros.</p>
+            </div>
+
+            <div class="text-center sm:text-left space-y-1.5">
+              <div class="w-10 h-10 mx-auto sm:mx-0 rounded-xl bg-cyanNeon/15 text-cyanNeon flex items-center justify-center">
+                <i data-lucide="rocket" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-display font-bold text-white text-sm">Mais eficiência</h4>
+              <p class="text-xs text-slate-300">Encontre as melhores corridas com agilidade.</p>
+            </div>
+
+            <div class="text-center sm:text-left space-y-1.5">
+              <div class="w-10 h-10 mx-auto sm:mx-0 rounded-xl bg-limeDrive/15 text-limeDrive flex items-center justify-center">
+                <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-display font-bold text-white text-sm">Evolução constante</h4>
+              <p class="text-xs text-slate-300">Acompanhe seus ganhos com detalhes.</p>
+            </div>
+
+            <div class="text-center sm:text-left space-y-1.5">
+              <div class="w-10 h-10 mx-auto sm:mx-0 rounded-xl bg-limeDrive/15 text-limeDrive flex items-center justify-center">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-display font-bold text-white text-sm">Suporte prioritário</h4>
+              <p class="text-xs text-slate-300">Atendimento mais rápido e eficiente.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. SEÇÃO: O QUE DIZEM NOSSOS USUÁRIOS + ATALHOS DÚVIDAS FREQUENTES    -->
+    <!-- ===================================================================== -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-white/5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+
+        <div class="lg:col-span-3 space-y-2">
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+            O que dizem <span class="text-owlOrange">nossos usuários</span>
+          </h2>
+          <div class="flex items-center gap-1 text-owlGold pt-1">
+            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+            <i data-lucide="star" class="w-5 h-5 fill-current"></i>
+          </div>
+          <div class="font-display text-xl font-extrabold text-white">4,9 de 5</div>
+          <div class="text-xs text-slate-400">(1.200+ avaliações)</div>
+        </div>
+
+        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="glass-panel rounded-2xl p-5 border border-white/10 flex items-center gap-4">
+            <img src="https://placehold.co/96x96/1E293B/FF7A00?text=RM" alt="Rafael M." class="w-16 h-16 rounded-full object-cover border-2 border-owlOrange/60 shrink-0" />
+            <div class="space-y-1.5">
+              <p class="text-xs text-slate-200 italic leading-relaxed">
+                “Minhas corridas aumentaram muito. O Corujou! realmente faz a diferença!”
+              </p>
+              <div class="flex items-center gap-0.5 text-owlGold">
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+              </div>
+              <div>
+                <strong class="text-xs text-white block">Rafael M.</strong>
+                <span class="text-[11px] text-slate-400">Motorista de app</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 border border-white/10 flex items-center gap-4">
+            <img src="https://placehold.co/96x96/1E293B/B8FF00?text=JS" alt="Juliana S." class="w-16 h-16 rounded-full object-cover border-2 border-limeDrive/60 shrink-0" />
+            <div class="space-y-1.5">
+              <p class="text-xs text-slate-200 italic leading-relaxed">
+                “Prático, leve e muito eficiente. Hoje eu não rodo sem ele!”
+              </p>
+              <div class="flex items-center gap-0.5 text-owlGold">
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+              </div>
+              <div>
+                <strong class="text-xs text-white block">Juliana S.</strong>
+                <span class="text-[11px] text-slate-400">Motorista de app</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 space-y-2">
+          <div class="flex items-center gap-2 text-sm font-bold text-white mb-2">
+            <span class="w-5 h-5 rounded-full bg-owlOrange/20 text-owlOrange text-xs flex items-center justify-center">?</span>
+            <span>Dúvidas <span class="text-owlOrange">frequentes</span></span>
+          </div>
+          <a href="#duvidas" class="block px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 flex items-center justify-between transition-colors">
+            <span>O que é o Corujou!?</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-owlOrange"></i>
+          </a>
+          <a href="#duvidas" class="block px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 flex items-center justify-between transition-colors">
+            <span>O Trial é realmente grátis?</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-owlOrange"></i>
+          </a>
+          <a href="#duvidas" class="block px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 flex items-center justify-between transition-colors">
+            <span>Diferença entre Pro e Premium?</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-owlOrange"></i>
+          </a>
+          <a href="#duvidas" class="block px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-200 flex items-center justify-between transition-colors">
+            <span>Suporte e cancelamento</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-owlOrange"></i>
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. SEÇÃO FINAL UNIFICADA: CTA DE CONVERSÃO + CENTRAL DE DOWNLOAD APK  -->
+    <!-- ===================================================================== -->
+    <section id="download" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-white/5">
+      <div class="glass-panel rounded-3xl p-7 sm:p-10 lg:p-12 border border-owlOrange/50 bg-gradient-to-br from-[#140D07]/95 via-[#0B111E]/95 to-[#09121B]/95 shadow-[0_0_50px_rgba(255,122,0,0.14)] space-y-10">
+
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-6 pb-8 border-b border-white/10">
+          <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+            <div class="flex items-center gap-2.5">
+              <svg class="w-11 h-11 shrink-0" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 20 C15 39, 19 54, 27 63 C16 78, 21 103, 45 117 L64 126 L83 117 C107 103, 112 78, 101 63 C109 54, 113 39, 106 20 C94 33, 79 39, 64 40 C49 39, 34 33, 22 20 Z" fill="#070A10" stroke="#FF7A00" stroke-width="4"/>
+                <path d="M30 63 C22 78, 27 98, 47 109 L64 119 L81 109 C101 98, 106 78, 98 63 L64 76 Z" fill="#F8FAFC"/>
+                <circle cx="47" cy="80" r="14" fill="#070A10"/><circle cx="81" cy="80" r="14" fill="#070A10"/>
+                <circle cx="47" cy="80" r="10" fill="#FF8C00"/><circle cx="81" cy="80" r="10" fill="#FF8C00"/>
+                <path d="M25 23 C20 42, 29 58, 52 64 L64 74 L64 60 C45 54, 34 41, 25 23 Z" fill="#FF7A00"/>
+                <path d="M103 23 C108 42, 99 58, 76 64 L64 74 L64 60 C83 54, 94 41, 103 23 Z" fill="#FF7A00"/>
+                <polygon points="64,84 72,93 64,103 56,93" fill="#FFB800"/>
+              </svg>
+              <span class="font-display font-black italic text-3xl text-white">Corujou<span class="text-owlOrange">!</span></span>
+            </div>
+            <div class="hidden sm:block h-9 w-px bg-white/15"></div>
+            <div>
+              <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white leading-snug">
+                Comece agora e transforme sua rotina como <span class="text-owlOrange">motorista de app!</span>
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                Download direto do pacote oficial para Android • Instalação rápida em menos de 2 minutos.
+              </p>
+            </div>
+          </div>
+
+          <a id="primary-download-link" href="#download" download="Corujou_v2.4.1.apk" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-owlOrange to-amber-500 hover:opacity-95 text-night-950 font-extrabold text-base flex items-center gap-3 shadow-[0_0_32px_rgba(255,122,0,0.45)] transition-all shrink-0">
+            <i data-lucide="download-cloud" class="w-5 h-5"></i>
+            <span id="download-btn-label">Baixar o Corujou! agora</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-owlOrange/15 text-owlOrange font-mono text-xs font-bold border border-owlOrange/35">
+                <i data-lucide="package-check" class="w-4 h-4"></i>
+                <span>RELEASE OFICIAL ANDROID (.APK)</span>
+              </div>
+              <span class="text-xs font-mono text-limeDrive">● Integridade Verificada SHA-256</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#070B12] border border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono text-xs">
+              <div>
+                <span class="text-slate-500 block">ARQUIVO</span>
+                <span id="apk-filename" class="text-white font-semibold truncate block mt-0.5">Corujou_v2.4.1.apk</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">TAMANHO</span>
+                <span id="apk-size" class="text-limeDrive font-semibold block mt-0.5">16.8 MB</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">VERSÃO</span>
+                <span id="apk-version" class="text-owlOrange font-semibold block mt-0.5">v2.4.1 (Build 41)</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">SHA-256</span>
+                <span id="apk-hash" class="text-cyanNeon font-semibold block mt-0.5">9f84c2...e71a</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs text-slate-400">Compatível com Android 10 a 15 • Sem necessidade de root.</span>
+              <button id="toggle-admin-btn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-mono text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-all flex items-center gap-2 cursor-pointer">
+                <i data-lucide="upload-cloud" class="w-4 h-4 text-owlOrange"></i>
+                <span>Modo Admin / Anexar Nova Build (.APK)</span>
+              </button>
+            </div>
+
+            <div id="admin-attach-panel" class="hidden p-5 rounded-2xl bg-[#0B111E] border border-owlOrange/50 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-bold text-owlOrange uppercase">Gerenciador de Release • Anexar APK ao Site</span>
+                <span class="text-[11px] text-slate-400">Atualiza o botão de download na hora</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-mono text-slate-300 mb-1.5">1. Selecionar arquivo .APK local:</label>
+                  <input id="apk-file-input" type="file" accept=".apk,application/vnd.android.package-archive" class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-mono file:font-bold file:bg-owlOrange file:text-night-950 hover:file:bg-owlGold cursor-pointer bg-white/5 rounded-lg border border-white/10" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-mono text-slate-300 mb-1.5">2. Ou colar URL externa (GitHub / Drive):</label>
+                  <div class="flex gap-2">
+                    <input id="apk-url-input" type="url" placeholder="https://github.com/.../Corujou.apk" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-owlOrange" />
+                    <button id="apply-url-btn" type="button" class="px-3 py-2 rounded-lg bg-limeDrive text-night-950 font-mono text-xs font-extrabold hover:opacity-90 cursor-pointer">Aplicar</button>
+                  </div>
+                </div>
+              </div>
+              <p id="attach-status" class="text-xs font-mono text-limeDrive hidden"></p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-[#070B12]/95 border border-white/10 rounded-2xl p-6 space-y-4">
+            <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-5 h-5 text-owlOrange"></i>
+              <span>Guia Rápido de Instalação</span>
+            </h3>
+
+            <ol class="space-y-3 text-xs sm:text-sm">
+              <li class="flex gap-3">
+                <span class="w-6 h-6 rounded-full bg-owlOrange/20 text-owlOrange font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <div>
+                  <strong class="text-white block">Baixe o arquivo APK</strong>
+                  <span class="text-slate-400 text-xs">Toque no botão acima e confirme "Fazer o download mesmo assim" no navegador.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="w-6 h-6 rounded-full bg-owlOrange/20 text-owlOrange font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <div>
+                  <strong class="text-white block">Permita Fontes Desconhecidas</strong>
+                  <span class="text-slate-400 text-xs">Autorize seu navegador ou gerenciador de arquivos a instalar pacotes Android.</span>
+                </div>
+              </li>
+              <li class="flex gap-3">
+                <span class="w-6 h-6 rounded-full bg-limeDrive/20 text-limeDrive font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <div>
+                  <strong class="text-white block">Ative Acessibilidade &amp; Sobreposição</strong>
+                  <span class="text-slate-400 text-xs">Abra o Corujou!, conceda as duas permissões guiadas e ligue o Radar.</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL INTERATIVO DE ASSINATURA DE PLANO (PRO / PREMIUM)               -->
+  <!-- ===================================================================== -->
+  <div id="plan-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 sm:p-8 border border-owlOrange/50 relative space-y-5">
+      <button id="close-plan-modal" type="button" class="absolute top-4 right-4 p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-owlOrange/15 text-owlOrange font-mono text-xs font-bold">
+        <i data-lucide="crown" class="w-4 h-4"></i>
+        <span>ATIVAÇÃO DE LICENÇA CORUJOU!</span>
+      </div>
+
+      <div>
+        <h3 id="modal-plan-title" class="font-display text-2xl font-extrabold text-white">Plano Premium</h3>
+        <p id="modal-plan-price" class="font-mono text-lg font-bold text-limeDrive mt-1">R$ 50/mês</p>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Informe seu WhatsApp ou e-mail abaixo para gerar sua chave de ativação instantânea via PIX e liberar todos os recursos no aplicativo.
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-mono text-slate-400 mb-1">Seu WhatsApp com DDD</label>
+          <input id="modal-whatsapp-input" type="tel" placeholder="(95) 99999-9999" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white focus:outline-none focus:border-owlOrange" />
+        </div>
+        <button id="confirm-plan-btn" type="button" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-owlOrange to-amber-500 text-night-950 font-extrabold text-sm shadow-lg hover:opacity-95 transition-all cursor-pointer">
+          Continuar para Ativação
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER EXCLUSIVO DA DESENVOLVEDORA: CYBERFLOW SYSTEMS                 -->
+  <!-- ===================================================================== -->
+  <footer class="relative z-10 border-t border-white/10 bg-[#05080D]/95 py-10 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-slate-400">
+      <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-cyanNeon/10 border border-cyanNeon/30 flex items-center justify-center shadow-[0_0_20px_rgba(0,240,255,0.15)]">
+            <svg class="w-8 h-8 shrink-0" viewBox="0 0 64 36" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CyberFlow Systems Logo">
+              <defs>
+                <linearGradient id="cyberFlowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#00F0FF"/>
+                  <stop offset="50%" stop-color="#0EA5E9"/>
+                  <stop offset="100%" stop-color="#B8FF00"/>
+                </linearGradient>
+              </defs>
+              <path d="M18 6C10.268 6 4 11.373 4 18C4 24.627 10.268 30 18 30C24.5 30 28.5 24.5 32 18C35.5 11.5 39.5 6 46 6C53.732 6 60 11.373 60 18C60 24.627 53.732 30 46 30C39.5 30 35.5 24.5 32 18C28.5 11.5 24.5 6 18 6Z" stroke="url(#cyberFlowGrad)" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="leading-none text-left">
+            <span class="font-display font-extrabold text-base text-white block tracking-tight">CyberFlow</span>
+            <span class="text-[11px] font-mono text-cyanNeon block mt-0.5 tracking-wider">Systems</span>
+          </div>
+        </div>
+
+        <div class="hidden sm:block h-8 w-px bg-white/15"></div>
+
+        <div>
+          <strong class="text-white text-sm block">Criado por CyberFlow Systems</strong>
+          <span class="text-slate-400">Soluções inteligentes e inovadoras para motoristas de aplicativo.</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-6 text-slate-300 font-medium">
+        <a href="#duvidas" class="hover:text-owlOrange transition-colors">Termos de Uso</a>
+        <a href="#duvidas" class="hover:text-owlOrange transition-colors">Política de Privacidade</a>
+        <a href="https://wa.me/5595999999999" target="_blank" rel="noopener" class="hover:text-limeDrive transition-colors">Contato</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
